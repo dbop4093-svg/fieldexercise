@@ -1,0 +1,2747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SF Tactical Field Exercise &amp; Command Node Simulator (OFFLINE TRAINING EDITION)</title>
+  <style>
+    /* =========================================================================
+       1. RUGGED FIELD-TABLET DESIGN TOKENS (100% SELF-CONTAINED, ZERO CDN)
+       ========================================================================= */
+    :root {
+      --bg-obsidian: #0b0e11;
+      --bg-surface: #141a16;
+      --bg-elevated: #1b241e;
+      --bg-input: #0e1310;
+      --bg-hover: #222e26;
+
+      --accent-gold: #d4a437;
+      --accent-amber: #f59e0b;
+      --status-emerald: #34d399;
+      --alert-crimson: #ef4444;
+
+      --gold-tint: rgba(212, 164, 55, 0.14);
+      --amber-tint: rgba(245, 158, 11, 0.15);
+      --emerald-tint: rgba(52, 211, 153, 0.14);
+      --crimson-tint: rgba(239, 68, 68, 0.16);
+
+      --text-primary: #e6ece8;
+      --text-secondary: #c2ccc6;
+      --text-muted: #849189;
+
+      --border-subtle: #253029;
+      --border-strong: #36463c;
+      --border-gold: #8c7026;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      min-height: 100vh;
+      background-color: var(--bg-obsidian);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.48;
+      overflow-x: hidden;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    /* =========================================================================
+       2. EXERCISE DISCLAIMER & TACTICAL HEADER
+       ========================================================================= */
+    .exercise-banner {
+      background: linear-gradient(90deg, #241111 0%, #361717 50%, #241111 100%);
+      border-bottom: 1px solid var(--alert-crimson);
+      color: #fca5a5;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-align: center;
+      padding: 6px 12px;
+      width: 100%;
+      max-width: 100%;
+      overflow-wrap: break-word;
+    }
+
+    .app-header {
+      background: linear-gradient(180deg, #161d19 0%, #0d110f 100%);
+      border-bottom: 1px solid var(--border-gold);
+      padding: 12px 14px;
+      width: 100%;
+      max-width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+      flex: 1 1 260px;
+    }
+
+    .crest-frame {
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+      background-color: var(--bg-obsidian);
+      border: 1px solid var(--border-gold);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3px;
+    }
+
+    .brand-copy {
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .brand-kicker {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent-gold);
+      margin-bottom: 2px;
+      overflow-wrap: break-word;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: clamp(14px, 2.5vw, 17px);
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--text-primary);
+      overflow-wrap: break-word;
+    }
+
+    .header-status {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      max-width: 100%;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      min-height: 36px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      background-color: var(--emerald-tint);
+      border: 1px solid var(--status-emerald);
+      color: var(--status-emerald);
+      max-width: 100%;
+      overflow-wrap: break-word;
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--status-emerald);
+      flex-shrink: 0;
+    }
+
+    /* =========================================================================
+       3. MULTI-TAB NAVIGATION (MIN 44PX TOUCH TARGETS, ZERO OVERFLOW)
+       ========================================================================= */
+    .nav-tabs {
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 8px 14px;
+      width: 100%;
+      max-width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .nav-tab-btn {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 7px;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      min-height: 44px;
+      padding: 8px 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      max-width: 100%;
+      text-align: left;
+      line-height: 1.25;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-tab-btn:hover {
+      background-color: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .nav-tab-btn.active {
+      background-color: var(--bg-elevated);
+      border-color: var(--accent-gold);
+      color: var(--accent-gold);
+      box-shadow: inset 0 -2px 0 var(--accent-gold);
+    }
+
+    .nav-pill {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background-color: var(--gold-tint);
+      border: 1px solid var(--border-gold);
+      color: var(--accent-gold);
+      flex-shrink: 0;
+    }
+
+    /* =========================================================================
+       4. WORKSPACE, CARDS, GRIDS & FORM CONTROLS
+       ========================================================================= */
+    .workspace {
+      width: 100%;
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 14px 14px 48px 14px;
+    }
+
+    @media (min-width: 768px) {
+      .app-header { padding: 14px 22px; }
+      .nav-tabs { padding: 8px 22px; }
+      .workspace { padding: 18px 22px 54px 22px; }
+    }
+
+    .tab-panel {
+      display: none;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .grid-2col {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+      width: 100%;
+      max-width: 100%;
+      align-items: start;
+    }
+
+    @media (min-width: 920px) {
+      .grid-2col {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+        gap: 18px;
+      }
+    }
+
+    .grid-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(255px, 1fr));
+      gap: 14px;
+      width: 100%;
+      max-width: 100%;
+    }
+
+    @media (max-width: 340px) {
+      .grid-cards {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 14px;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      overflow-wrap: break-word;
+      word-wrap: break-word;
+    }
+
+    .card + .card {
+      margin-top: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 10px;
+      padding-bottom: 9px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      min-width: 0;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent-gold);
+      min-width: 0;
+      overflow-wrap: break-word;
+    }
+
+    .card-tag {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .field-group {
+      margin-bottom: 12px;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    .field-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .field-label {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+      min-width: 0;
+    }
+
+    .field-hint {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      min-height: 44px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      padding: 9px 11px;
+      outline: none;
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--accent-gold);
+    }
+
+    textarea {
+      min-height: 68px;
+      resize: vertical;
+    }
+
+    .btn {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      min-height: 44px;
+      padding: 8px 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      max-width: 100%;
+      white-space: normal;
+      text-align: center;
+      line-height: 1.25;
+      transition: background-color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .btn:hover {
+      background-color: var(--bg-hover);
+      border-color: var(--accent-gold);
+    }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #d4a437 0%, #b88c24 100%);
+      border-color: #e8c35c;
+      color: #0b0e11;
+      font-weight: 700;
+    }
+
+    .btn-gold:hover {
+      background: linear-gradient(180deg, #e4b84b 0%, #c89a2c 100%);
+    }
+
+    .btn-emerald {
+      background-color: var(--emerald-tint);
+      border-color: var(--status-emerald);
+      color: var(--status-emerald);
+    }
+
+    .btn-crimson {
+      background-color: var(--crimson-tint);
+      border-color: var(--alert-crimson);
+      color: #fca5a5;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      width: 100%;
+      max-width: 100%;
+    }
+
+    /* =========================================================================
+       5. TAB 1: C2 NETWORK SVG MAP, PHASE PILLS & INJECT CONSOLE
+       ========================================================================= */
+    .phase-selector-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      width: 100%;
+      max-width: 100%;
+    }
+
+    @media (max-width: 560px) {
+      .phase-selector-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .phase-btn {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      padding: 10px;
+      text-align: left;
+      cursor: pointer;
+      color: var(--text-secondary);
+      min-height: 48px;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    .phase-btn.active {
+      background-color: var(--gold-tint);
+      border-color: var(--accent-gold);
+      color: var(--text-primary);
+    }
+
+    .phase-btn-kicker {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--accent-gold);
+      margin-bottom: 2px;
+    }
+
+    .phase-btn-title {
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .svg-map-wrap {
+      width: 100%;
+      max-width: 100%;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 8px;
+      overflow: hidden;
+    }
+
+    .svg-map-wrap svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-width: 100%;
+    }
+
+    .node-clickable {
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+
+    .node-clickable:hover {
+      opacity: 0.9;
+    }
+
+    .node-detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+      width: 100%;
+      max-width: 100%;
+    }
+
+    @media (max-width: 640px) {
+      .node-detail-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .node-card {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-left: 3px solid var(--status-emerald);
+      border-radius: 6px;
+      padding: 10px;
+      min-width: 0;
+      max-width: 100%;
+      cursor: pointer;
+    }
+
+    .node-card.alert-state {
+      border-left-color: var(--alert-crimson);
+      background-color: rgba(239, 68, 68, 0.09);
+    }
+
+    .node-card.gold-state {
+      border-left-color: var(--accent-gold);
+      background-color: rgba(212, 164, 55, 0.09);
+    }
+
+    .node-card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      margin-bottom: 5px;
+    }
+
+    .node-code {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-gold);
+    }
+
+    .node-status-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background-color: var(--emerald-tint);
+      color: var(--status-emerald);
+    }
+
+    .node-status-tag.warn {
+      background-color: var(--crimson-tint);
+      color: #fca5a5;
+    }
+
+    .inject-alert-box {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--alert-crimson);
+      border-radius: 7px;
+      padding: 12px;
+      margin-top: 12px;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .chip {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      padding: 3px 7px;
+      border-radius: 4px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      max-width: 100%;
+      overflow-wrap: break-word;
+    }
+
+    .chip-gold {
+      background-color: var(--gold-tint);
+      border-color: var(--border-gold);
+      color: var(--accent-gold);
+    }
+
+    .chip-emerald {
+      background-color: var(--emerald-tint);
+      border-color: var(--status-emerald);
+      color: var(--status-emerald);
+    }
+
+    .chip-crimson {
+      background-color: var(--crimson-tint);
+      border-color: var(--alert-crimson);
+      color: #fca5a5;
+    }
+
+    /* =========================================================================
+       6. TAB 2: FORCE PROTECTION, ISR SCREEN & SALUTE FLASH GENERATOR
+       ========================================================================= */
+    .drill-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      min-height: 44px;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .drill-item.completed {
+      border-color: var(--status-emerald);
+      background-color: rgba(52, 211, 153, 0.08);
+    }
+
+    .drill-item input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--status-emerald);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .salute-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      width: 100%;
+      max-width: 100%;
+    }
+
+    @media (max-width: 520px) {
+      .salute-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* =========================================================================
+       7. TAB 3: 5D, REVERSE 5D & 10-BOS EXERCISE ENGINE
+       ========================================================================= */
+    .toggle-pill-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 7px;
+      width: 100%;
+      max-width: 100%;
+    }
+
+    @media (max-width: 340px) {
+      .toggle-pill-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .pillar-toggle-btn {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      min-height: 44px;
+      padding: 8px 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      text-align: left;
+    }
+
+    .pillar-toggle-btn.active-5d {
+      background-color: var(--emerald-tint);
+      border-color: var(--status-emerald);
+      color: var(--status-emerald);
+    }
+
+    .pillar-toggle-btn.active-rev {
+      background-color: var(--gold-tint);
+      border-color: var(--accent-gold);
+      color: var(--accent-gold);
+    }
+
+    .pillar-toggle-btn.active-bos {
+      background-color: var(--amber-tint);
+      border-color: var(--accent-amber);
+      color: #fcd34d;
+    }
+
+    .table-scroll-hint {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .table-scroll {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      background-color: var(--bg-input);
+    }
+
+    table.field-table {
+      width: 100%;
+      min-width: 1120px;
+      border-collapse: collapse;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    table.field-table th {
+      background-color: var(--bg-elevated);
+      color: var(--accent-gold);
+      font-weight: 700;
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border-gold);
+      border-right: 1px solid var(--border-subtle);
+      white-space: nowrap;
+    }
+
+    table.field-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border-subtle);
+      border-right: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      vertical-align: top;
+      overflow-wrap: break-word;
+    }
+
+    table.field-table tr.row-selected td {
+      background-color: rgba(212, 164, 55, 0.08);
+      color: var(--text-primary);
+    }
+
+    .cell-active-highlight {
+      background-color: rgba(52, 211, 153, 0.14) !important;
+      color: var(--text-primary) !important;
+      outline: 1px solid rgba(52, 211, 153, 0.45);
+    }
+
+    /* =========================================================================
+       8. TAB 4: 8 HARDCODED FIELD EXERCISE SCENARIOS
+       ========================================================================= */
+    .scenario-detail-panel {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--accent-gold);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 16px;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    .timeline-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+      width: 100%;
+      max-width: 100%;
+    }
+
+    @media (max-width: 720px) {
+      .timeline-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .timeline-box {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-top: 3px solid var(--accent-gold);
+      border-radius: 6px;
+      padding: 10px;
+      min-width: 0;
+    }
+
+    /* =========================================================================
+       9. TAB 5: SQUAD LEADER FIELD LOG & AAR REPORT
+       ========================================================================= */
+    .score-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      width: 100%;
+      max-width: 100%;
+    }
+
+    @media (max-width: 520px) {
+      .score-grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .aar-preview-box {
+      width: 100%;
+      max-width: 100%;
+      min-height: 200px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.45;
+      padding: 12px;
+      white-space: pre-wrap;
+      overflow-wrap: break-word;
+      margin: 0;
+    }
+
+    .toast-msg {
+      position: fixed;
+      bottom: 14px;
+      right: 14px;
+      left: 14px;
+      max-width: 420px;
+      margin-left: auto;
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--accent-gold);
+      border-radius: 6px;
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 10px 14px;
+      z-index: 1200;
+      display: none;
+    }
+
+    .toast-msg.show {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <!-- MANDATORY TRAINING SIMULATION BANNER -->
+  <div class="exercise-banner">
+    FIELD TRAINING &amp; TACTICAL EXERCISE SIMULATION ONLY // NO REAL-WORLD TARGETING DATA
+  </div>
+
+  <!-- HEADER WITH CUSTOM INLINE SVG TACTICAL CREST & OFFLINE BADGE -->
+  <header class="app-header">
+    <div class="brand-block">
+      <div class="crest-frame" aria-hidden="true">
+        <svg width="40" height="40" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M32 6L52 14V31C52 44.5 43.2 54.4 32 59C20.8 54.4 12 44.5 12 31V14L32 6Z" fill="#0b0e11" stroke="#d4a437" stroke-width="2.5"/>
+          <path d="M18 18L46 46M46 18L18 46" stroke="#34d399" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="32" cy="32" r="11" stroke="#f59e0b" stroke-width="2" fill="#141a16"/>
+          <polygon points="32,17 34.8,29.2 47,32 34.8,34.8 32,47 29.2,34.8 17,32 29.2,29.2" fill="#d4a437"/>
+          <circle cx="32" cy="32" r="2.5" fill="#0b0e11"/>
+        </svg>
+      </div>
+      <div class="brand-copy">
+        <span class="brand-kicker">UNIT-LEVEL SPECIAL FORCES SQUAD &amp; TROOP TRAINING CONSOLE</span>
+        <h1 class="brand-title">SF Tactical Field Exercise &amp; Command Node Simulator (OFFLINE TRAINING EDITION)</h1>
+      </div>
+    </div>
+
+    <div class="header-status">
+      <span class="status-badge"><span class="pulse-dot"></span> OFFLINE FIELD SIMULATOR &bull; ZERO NETWORK</span>
+      <button type="button" class="btn" id="btnResetAll">Reset Console</button>
+    </div>
+  </header>
+
+  <!-- 5-TAB NAVIGATION BAR -->
+  <nav class="nav-tabs" aria-label="Field Exercise Modules">
+    <button type="button" class="nav-tab-btn active" data-tab="c2sim">
+      1. C2 Network &amp; Phase Simulator
+    </button>
+    <button type="button" class="nav-tab-btn" data-tab="fpisr">
+      2. Force Protection &amp; ISR Screen Drills
+    </button>
+    <button type="button" class="nav-tab-btn" data-tab="bos5d">
+      3. 5D, Reverse 5D &amp; 10-BOS Exercise Engine
+    </button>
+    <button type="button" class="nav-tab-btn" data-tab="scenarios">
+      4. 8 Hardcoded Field Exercise Lanes <span class="nav-pill">8</span>
+    </button>
+    <button type="button" class="nav-tab-btn" data-tab="aarlog">
+      5. Squad Leader Field Log &amp; AAR <span class="nav-pill" id="aarCountPill">0</span>
+    </button>
+  </nav>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="workspace">
+    <!-- ===================================================================
+         TAB 1: C2 NETWORK & PHASE SIMULATOR (INGRESS -> ATTACK -> EGRESS)
+         =================================================================== -->
+    <section id="panel-c2sim" class="tab-panel active">
+      <div class="grid-2col">
+        <!-- LEFT: PHASE, TERRAIN, THREAT LEVEL & EARLY-WARNING INJECTOR -->
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">A. Mission Phase &amp; Hardcoded Sector Parameters</h2>
+              <span class="card-tag">EXERCISE CONTROLS</span>
+            </div>
+
+            <div class="field-group">
+              <span class="field-label">
+                <span>1. Select Execution Window</span>
+                <span class="field-hint">Ingress &rarr; Attack &rarr; Egress</span>
+              </span>
+              <div class="phase-selector-grid" id="phaseSelectorGrid"></div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="simTerrainSelect">
+                <span>2. Operating Terrain</span>
+                <span class="field-hint">5 Hardcoded Environments</span>
+              </label>
+              <select id="simTerrainSelect"></select>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="simThreatSelect">
+                <span>3. Threat Level</span>
+                <span class="field-hint">Opposing Force Readiness</span>
+              </label>
+              <select id="simThreatSelect"></select>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="simInjectSelect">
+                <span>4. Firefight &amp; Early-Warning Event Injector</span>
+                <span class="field-hint">Field Contingency Trigger</span>
+              </label>
+              <select id="simInjectSelect"></select>
+              <div class="btn-row" style="margin-top: 8px;">
+                <button type="button" class="btn btn-crimson" id="btnTriggerInject" style="flex: 1;">
+                  Trigger Selected Inject
+                </button>
+                <button type="button" class="btn" id="btnRandomInject">
+                  Random Inject
+                </button>
+                <button type="button" class="btn btn-emerald" id="btnClearInject">
+                  All Clear
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- DYNAMIC COORDINATED NODE-BY-NODE ORDERS CARD -->
+          <div class="card" id="injectResponseCard"></div>
+        </div>
+
+        <!-- RIGHT: INTERACTIVE 4-TIER C2 NETWORK SVG DIAGRAM & NODE INSPECTOR -->
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">B. 4-Tier Tactical Command &amp; Control Node Network</h2>
+              <span class="card-tag" id="activePhaseBadge">PHASE 1 // CLANDESTINE INGRESS</span>
+            </div>
+
+            <div class="svg-map-wrap" id="c2SvgMapWrap"></div>
+
+            <div style="font-family: var(--font-mono); font-size: 10.5px; color: var(--text-muted); margin-top: 8px;">
+              TAP ANY NODE ON THE DIAGRAM OR BELOW TO INSPECT ACTIVE ROLE, COMMS WINDOW, EARLY WARNING &amp; FORCE PROTECTION DUTY
+            </div>
+
+            <div class="card" id="selectedNodeInspector" style="margin-top: 10px; background-color: var(--bg-elevated); border-color: var(--border-gold);"></div>
+
+            <div class="node-detail-grid" id="c2NodeCardsGrid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         TAB 2: FORCE PROTECTION & ISR SCREEN DRILLS
+         =================================================================== -->
+    <section id="panel-fpisr" class="tab-panel">
+      <div class="grid-2col">
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Dual-Role ISR &amp; Force Protection Drill Matrix</h2>
+              <span class="card-tag">DF-SR + FLANK C2</span>
+            </div>
+            <p style="margin: 0 0 12px 0; font-size: 13px; color: var(--text-secondary);">
+              Deep Forward Surveillance &amp; Reconnaissance (<strong style="color: var(--accent-gold);">DF-SR</strong>) and <strong style="color: var(--accent-gold);">Flank C2 (FLANK-L / FLANK-R)</strong> operate simultaneously as intelligence collectors and physical force-protection shields across Ingress, Attack Window, and Egress.
+            </p>
+
+            <div class="field-group">
+              <label class="field-label" for="fpPhaseSelect">Execution Window</label>
+              <select id="fpPhaseSelect">
+                <option value="ingress">Phase 1: Clandestine Ingress &amp; ORP Occupation</option>
+                <option value="attack">Phase 2: Target Isolation &amp; Attack Window</option>
+                <option value="egress">Phase 3: Break-Contact &amp; Egress</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="fpDomainSelect">Force Protection &amp; ISR Discipline</label>
+              <select id="fpDomainSelect">
+                <option value="all">All Dual-Role Disciplines</option>
+                <option value="counter_recce">Counter-Reconnaissance (Blinding Hostile Spotters)</option>
+                <option value="signature">Multi-Spectral Signature Discipline (Thermal/Acoustic/Visual/RF)</option>
+                <option value="erv">Emergency Rendezvous (ERV) &amp; Flank Cutoff Security</option>
+                <option value="warning">Early-Warning Flash Reports &amp; Tripwire Triggers</option>
+              </select>
+            </div>
+
+            <div class="btn-row">
+              <button type="button" class="btn btn-emerald" id="btnCheckAllDrills">Mark Window Executed</button>
+              <button type="button" class="btn" id="btnResetDrills">Reset Checklists</button>
+            </div>
+          </div>
+
+          <!-- SALUTE / EARLY-WARNING FLASH REPORT BUILDER -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">SALUTE / Early-Warning Flash Report Builder</h2>
+              <span class="card-tag">OFFLINE BURST TEMPLATE</span>
+            </div>
+            <div class="salute-grid">
+              <div class="field-group" style="margin-bottom: 0;">
+                <label class="field-label" for="salSize">S — Size</label>
+                <input type="text" id="salSize" value="6-man patrol + 1 light utility vehicle" />
+              </div>
+              <div class="field-group" style="margin-bottom: 0;">
+                <label class="field-label" for="salActivity">A — Activity</label>
+                <input type="text" id="salActivity" value="Moving east along ridge track toward ERV" />
+              </div>
+              <div class="field-group" style="margin-bottom: 0;">
+                <label class="field-label" for="salLocation">L — Location (Grid/Ref)</label>
+                <input type="text" id="salLocation" value="Checkpoint Bravo-2 (1.4 km NW of ORP)" />
+              </div>
+              <div class="field-group" style="margin-bottom: 0;">
+                <label class="field-label" for="salUnit">U — Unit / Posture</label>
+                <input type="text" id="salUnit" value="Alerted perimeter reaction element" />
+              </div>
+              <div class="field-group" style="margin-bottom: 0;">
+                <label class="field-label" for="salTime">T — Time (Window)</label>
+                <input type="text" id="salTime" value="Phase 2 +04m (ETA to Flank-L: 8 min)" />
+              </div>
+              <div class="field-group" style="margin-bottom: 0;">
+                <label class="field-label" for="salEquipment">E — Equipment</label>
+                <input type="text" id="salEquipment" value="Manpack VHF, thermal optic, LMG" />
+              </div>
+            </div>
+            <pre class="aar-preview-box" id="saluteOutputBox" style="min-height: 120px; margin-top: 10px;"></pre>
+            <div class="btn-row" style="margin-top: 8px;">
+              <button type="button" class="btn btn-gold" id="btnCopySalute" style="flex: 1;">Copy Flash SALUTE Report</button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Trigger-Action Checklist &amp; Dual-Role Matrix</h2>
+              <span class="card-tag" id="drillProgressBadge">0 / 0 EXECUTED</span>
+            </div>
+            <div id="fpChecklistContainer"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         TAB 3: 5D, REVERSE 5D & 10-BOS EXERCISE ENGINE
+         =================================================================== -->
+    <section id="panel-bos5d" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Interactive 5D, Reverse 5D &amp; 10-BOS Exercise Configurator</h2>
+          <span class="card-tag">OBJECTIVE-DRIVEN DRILL DIRECTIVES</span>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">
+            <span>Forward 5D Pillars</span>
+            <span class="field-hint">Detect · Deter · Deny · Deliver · Destroy</span>
+          </span>
+          <div class="toggle-pill-grid" id="toggle5dGrid"></div>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">
+            <span>Reverse 5D Pillars (Adversarial Action Prevented)</span>
+            <span class="field-hint">Reverse Detect · Reverse Deny · Reverse Deliver · Reverse Destroy · Reverse Deter</span>
+          </span>
+          <div class="toggle-pill-grid" id="toggleRev5dGrid"></div>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">
+            <span>10 Battle Operating Systems (BOS)</span>
+            <span class="field-hint">Toggle Active Systems for Squad Exercise</span>
+          </span>
+          <div class="toggle-pill-grid" id="toggleBosGrid"></div>
+        </div>
+
+        <div class="inject-alert-box" id="bos5dSynthesisBox" style="border-left-color: var(--accent-gold);"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">10&times;10 Field Execution Matrix</h2>
+          <span class="card-tag">FOCUS CARDS + HORIZONTAL TABLE</span>
+        </div>
+
+        <div class="btn-row" style="margin-bottom: 12px;">
+          <button type="button" class="btn btn-gold" id="btnMatrixViewCards">Focus Card View (Mobile-Friendly)</button>
+          <button type="button" class="btn" id="btnMatrixViewTable">Full 10&times;10 Matrix Table</button>
+        </div>
+
+        <div id="bos5dFocusCardsWrap"></div>
+
+        <div id="bos5dTableWrap" style="display: none;">
+          <div class="table-scroll-hint">
+            <span>Swipe horizontally to inspect all 10 5D &amp; Reverse 5D columns</span>
+            <span>&larr; SWIPE &rarr;</span>
+          </div>
+          <div class="table-scroll" id="bos5dTableContainer"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         TAB 4: 8 HARDCODED FIELD EXERCISE LANES
+         =================================================================== -->
+    <section id="panel-scenarios" class="tab-panel">
+      <div id="scenarioInspectorWrap"></div>
+      <div class="grid-cards" id="scenariosGrid"></div>
+    </section>
+
+    <!-- ===================================================================
+         TAB 5: SQUAD LEADER FIELD LOG & AAR
+         =================================================================== -->
+    <section id="panel-aarlog" class="tab-panel">
+      <div class="grid-2col">
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Squad Leader Exercise Run Logger</h2>
+              <span class="card-tag">OFFLINE LOCALSTORAGE</span>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="aarExerciseName">Exercise Lane / Run Title</label>
+              <input type="text" id="aarExerciseName" placeholder="e.g., Ex Silent Ridge — Night Run 01" />
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="aarCallsign">Squad / Troop Callsign &amp; Terrain</label>
+              <input type="text" id="aarCallsign" placeholder="e.g., Alpha-1 // High-Altitude Ridge" />
+            </div>
+
+            <div class="score-grid-3" style="margin-bottom: 12px;">
+              <div class="field-group" style="margin-bottom: 0;">
+                <label class="field-label" for="aarTimeIngress">Phase 1 Ingress</label>
+                <input type="text" id="aarTimeIngress" placeholder="e.g., 0100H - 0315H" />
+              </div>
+              <div class="field-group" style="margin-bottom: 0;">
+                <label class="field-label" for="aarTimeAttack">Phase 2 Attack</label>
+                <input type="text" id="aarTimeAttack" placeholder="e.g., 0330H - 0341H" />
+              </div>
+              <div class="field-group" style="margin-bottom: 0;">
+                <label class="field-label" for="aarTimeEgress">Phase 3 Egress</label>
+                <input type="text" id="aarTimeEgress" placeholder="e.g., 0345H - 0500H" />
+              </div>
+            </div>
+
+            <div class="score-grid-3" style="margin-bottom: 12px;">
+              <div class="field-group" style="margin-bottom: 0;">
+                <label class="field-label" for="aarCommsStatus">4-Node C2 Link</label>
+                <select id="aarCommsStatus">
+                  <option value="GREEN (4/4 Nodes Verified)">GREEN (4/4 Nodes)</option>
+                  <option value="AMBER (PACE Relay Used)">AMBER (PACE Relay)</option>
+                  <option value="RED (DF-SR / Flank Drop)">RED (Comms Drop)</option>
+                </select>
+              </div>
+              <div class="field-group" style="margin-bottom: 0;">
+                <label class="field-label" for="aarScore5d">Early-Warn Score</label>
+                <input type="number" id="aarScore5d" min="0" max="100" value="92" />
+              </div>
+              <div class="field-group" style="margin-bottom: 0;">
+                <label class="field-label" for="aarScoreBos">5D / BOS Score</label>
+                <input type="number" id="aarScoreBos" min="0" max="100" value="88" />
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="aarFpNotes">DF-SR Early Warning &amp; Force Protection Execution</label>
+              <textarea id="aarFpNotes" placeholder="Log DF-SR early-warning alerts, Flank-L/R cutoff blocking, and signature discipline..."></textarea>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="aarLessons">Tactical Lessons &amp; Corrective Drills</label>
+              <textarea id="aarLessons" placeholder="Log friction points, timing adjustments, and corrective squad drills..."></textarea>
+            </div>
+
+            <div class="btn-row">
+              <button type="button" class="btn btn-gold" id="btnSaveAarRun" style="flex: 1;">
+                Save Exercise Run &amp; Update AAR
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Plain-Text After-Action Review (AAR) Summary</h2>
+              <span class="card-tag">ONE-TAP COPY / EXPORT</span>
+            </div>
+            <pre class="aar-preview-box" id="aarPlainTextBox"></pre>
+            <div class="btn-row" style="margin-top: 10px;">
+              <button type="button" class="btn btn-gold" id="btnCopyAar">Copy AAR Text</button>
+              <button type="button" class="btn btn-emerald" id="btnDownloadAar">Export .TXT File</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Logged Training Runs</h2>
+              <span class="card-tag" id="savedRunsTag">0 LOGGED</span>
+            </div>
+            <div id="savedRunsList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast-msg" id="toastMsg" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =====================================================================
+         1. HARDCODED EXERCISE DATA (GENERAL SF TERMINOLOGY, ZERO EXTERNAL API)
+         ===================================================================== */
+      const PHASES = [
+        {
+          id: "ingress",
+          kicker: "PHASE 1",
+          title: "Clandestine Ingress",
+          badge: "PHASE 1 // CLANDESTINE INGRESS",
+          summary: "Stealth movement from Base Tactical release point to the Objective Rally Point (ORP). DF-SR screens ahead to detect tripwires and patrols while FLANK-L and FLANK-R guard parallel avenues.",
+          nodes: {
+            dfsr: {
+              title: "DF-SR (Deep Forward Surveillance & Reconnaissance Screen)",
+              status: "ADVANCE SCREEN",
+              commsWindow: "Scheduled 5-sec VHF/UHF burst every 20 min; immediate flash break-in on contact.",
+              earlyWarning: "Scans 800m–1,500m ahead of FWD-C2 to detect roving patrols, listening posts, and unattended ground sensors.",
+              forceProtection: "Clears infiltration lanes and dominant high ground overlooking the ORP before main element entry."
+            },
+            fwdc2: {
+              title: "FWD-C2 (Forward Tactical Command & Control Node)",
+              status: "INFILTRATING TO ORP",
+              commsWindow: "Listening watch only (EMCON Alpha); acknowledges DF-SR flash cues via double-click brevity.",
+              earlyWarning: "Tracks phase checkpoints and adjusts movement tempo immediately upon DF-SR route warnings.",
+              forceProtection: "Enforces 5m dispersion, noise/light/thermal discipline, and silent freeze drills."
+            },
+            flank: {
+              title: "FLANK-L & FLANK-R (Left & Right Flank Security & Cutoff Nodes)",
+              status: "FLANK SCREEN",
+              commsWindow: "Intra-team low-power whisper net; burst relay to FWD-C2 upon reaching lateral phase lines.",
+              earlyWarning: "Monitors lateral dead-ground and high-speed approaches for enemy flanking patrols.",
+              forceProtection: "Establishes hasty flank overwatch and prepares ERV guard positions."
+            },
+            basetac: {
+              title: "BASE-TAC (Base Tactical Command Node)",
+              status: "REAR OVERWATCH",
+              commsWindow: "Continuous passive guard on PACE primary/alternate frequencies; tracks scheduled phase check-ins.",
+              earlyWarning: "Monitors theater weather/electronic windows and tracks overdue check-in triggers.",
+              forceProtection: "Holds rear reserve, QRF extraction trigger, and emergency sustainment link on standby."
+            }
+          }
+        },
+        {
+          id: "attack",
+          kicker: "PHASE 2",
+          title: "Target Isolation & Attack Window",
+          badge: "PHASE 2 // TARGET ISOLATION & ATTACK WINDOW",
+          summary: "Time-compressed isolation and decisive action on the objective. DF-SR and FLANK-L/R lock down outer reinforcement routes while FWD-C2 directs firefight and assault execution.",
+          nodes: {
+            dfsr: {
+              title: "DF-SR (Deep Forward Surveillance & Reconnaissance Screen)",
+              status: "EYES-ON OVERWATCH",
+              commsWindow: "Real-time tactical net during active Attack Window for instant QRF and sentry-shift flash alerts.",
+              earlyWarning: "Watches distant enemy reinforcement corridors and provides 8–12 minute advance warning of inbound QRF.",
+              forceProtection: "Directs terminal target cueing and triggers Attack Window abort/shift if outer cordon is threatened."
+            },
+            fwdc2: {
+              title: "FWD-C2 (Forward Tactical Command & Control Node)",
+              status: "ASSAULT & FIREFIGHT CONTROL",
+              commsWindow: "Active short-range command net coordinating Support-by-Fire, Breach, and Assault elements.",
+              earlyWarning: "Receives live DF-SR target layout updates and synchronizes time-on-target clocks.",
+              forceProtection: "Enforces strict Attack Window time cap (< 12 min) and deconflicts friendly fire sectors."
+            },
+            flank: {
+              title: "FLANK-L & FLANK-R (Left & Right Flank Security & Cutoff Nodes)",
+              status: "APPROACH BLOCKING",
+              commsWindow: "Immediate flash alert to FWD-C2 and BASE-TAC upon engaging or observing enemy cutoff/QRF elements.",
+              earlyWarning: "Detects local enemy reaction teams attempting to reinforce the objective or encircle the ORP.",
+              forceProtection: "Seals lateral choke points with counter-mobility obstacles and guards the Emergency Rendezvous (ERV)."
+            },
+            basetac: {
+              title: "BASE-TAC (Base Tactical Command Node)",
+              status: "FIRES & QRF COORDINATION",
+              commsWindow: "High-priority tactical link with FWD-C2 and DF-SR relay for standoff suppression and extraction timing.",
+              earlyWarning: "Tracks overall firefight duration and triggers QRF/extraction launch upon Attack Window completion.",
+              forceProtection: "Coordinates rear reserve, medical evacuation corridor, and extraction window deconfliction."
+            }
+          }
+        },
+        {
+          id: "egress",
+          kicker: "PHASE 3",
+          title: "Break-Contact & Egress",
+          badge: "PHASE 3 // BREAK-CONTACT & EGRESS",
+          summary: "Disciplined break-contact from the objective through the ORP and ERV checkpoints under active DF-SR forward route clearing and FLANK-L/R rear-guard screening.",
+          nodes: {
+            dfsr: {
+              title: "DF-SR (Deep Forward Surveillance & Reconnaissance Screen)",
+              status: "EGRESS CORRIDOR CLEAR",
+              commsWindow: "Scheduled burst updates ahead of withdrawing column; flash break-in if egress lane is blocked.",
+              earlyWarning: "Re-orients ahead of the exfiltration axis to verify extraction zones and spot enemy pursuit cutoffs.",
+              forceProtection: "Guides main body onto clean alternate egress routes and secures final pick-up perimeter."
+            },
+            fwdc2: {
+              title: "FWD-C2 (Forward Tactical Command & Control Node)",
+              status: "BOUNDING BREAK-CONTACT",
+              commsWindow: "Short-range squad control net directing alternating bounds, smokes, and ORP accountability.",
+              earlyWarning: "Monitors rear pursuit pressure and triggers diversion to Emergency Rendezvous (ERV) if primary lane is cut.",
+              forceProtection: "Executes headcount, sensitive-item verification, and casualty extraction at ORP/ERV."
+            },
+            flank: {
+              title: "FLANK-L & FLANK-R (Left & Right Flank Security & Cutoff Nodes)",
+              status: "ERV GUARD & REAR SCREEN",
+              commsWindow: "Brevity confirmation as each element clears ERV checkpoints and collapses outer cordon.",
+              earlyWarning: "Detects enemy trackers and pursuit patrols following the withdrawal trail.",
+              forceProtection: "Forms leapfrogging rear guard, deploys counter-mobility delay obstacles, and holds ERV perimeter."
+            },
+            basetac: {
+              title: "BASE-TAC (Base Tactical Command Node)",
+              status: "EXTRACTION & SUSTAINMENT LINK",
+              commsWindow: "Activates primary or alternate extraction window on PACE schedule.",
+              earlyWarning: "Verifies safe link-up accountability and monitors extraction corridor security.",
+              forceProtection: "Commits rear reserve/QRF if withdrawing troop is pinned and closes exercise safety log."
+            }
+          }
+        }
+      ];
+
+      const TERRAINS = [
+        {
+          id: "ridge",
+          name: "High-Altitude Ridge",
+          friction: "Steep gradient fatigue, rarefied air, ridge-line silhouette exposure, and VHF/UHF line-of-sight masking behind spurs."
+        },
+        {
+          id: "jungle",
+          name: "Dense Jungle Canopy",
+          friction: "Sub-25m visual range, heavy canopy RF attenuation, acoustic carry in humid air, and channelized foot trails."
+        },
+        {
+          id: "littoral",
+          name: "Littoral/Creek Approach",
+          friction: "Tidal window constraints, surf noise masking, open mudflat/beach crossing exposure, and coastal radar horizon."
+        },
+        {
+          id: "desert",
+          name: "Arid Desert Basin",
+          friction: "Zero natural overhead concealment, extreme daytime thermal contrast, dust-plume signatures, and long-range optics."
+        },
+        {
+          id: "urban",
+          name: "Built-Up Compound",
+          friction: "360-degree elevated rooftop observation, structural RF multipath, narrow alley choke points, and non-combatant presence."
+        }
+      ];
+
+      const THREAT_LEVELS = [
+        {
+          id: "low",
+          name: "Low Patrol Activity",
+          posture: "Infrequent foot patrols along main tracks; relaxed perimeter watch; 20+ minute reaction time."
+        },
+        {
+          id: "alerted",
+          name: "Alerted Perimeter",
+          posture: "Doubled sentry posts, active thermal/optical sweeps, roving counter-recce teams, and 10-minute reaction force."
+        },
+        {
+          id: "qrf",
+          name: "Reinforced QRF Inbound",
+          posture: "High-tempo enemy sensor net, overhead thermal drone sweeps, and motorized QRF staged on rapid standby."
+        }
+      ];
+
+      const CONTINGENCY_INJECTS = [
+        {
+          id: "none",
+          title: "Nominal Exercise Flow (No Active Contingency)",
+          alertNode: "none",
+          triggerDesc: "All four C2 tiers operating within planned phase windows and EMCON schedules.",
+          orders: {
+            dfsr: "Maintain 1,000m forward screen and report route/target updates on scheduled burst.",
+            fwdc2: "Control main element spacing, enforce signature discipline, and track phase checkpoints.",
+            flank: "Screen lateral approaches and verify ERV checkpoint readiness.",
+            basetac: "Maintain passive PACE watch and hold rear reserve/sustainment on standby."
+          },
+          dMapping: "Detect (Early Situational Clarity) + Reverse Detect (Zero Signature Exposure)",
+          bosMapping: "Command & Control (One Control) + ISR + Counter-Surveillance"
+        },
+        {
+          id: "qrf_erv",
+          title: "DF-SR detects hostile flank reinforcement moving toward ERV",
+          alertNode: "flank",
+          triggerDesc: "DF-SR reports a reinforced enemy platoon moving rapidly along the lateral valley track toward the primary Emergency Rendezvous (ERV).",
+          orders: {
+            dfsr: "Maintain continuous eyes-on reinforcement column without compromising OP; transmit speed and composition updates.",
+            fwdc2: "Compress Attack Window by 4 minutes and shift post-assault rally link-up from Primary ERV to Alternate ERV Bravo.",
+            flank: "FLANK-L occupies pre-designated defile ambush to delay reinforcement; FLANK-R secures Alternate ERV Bravo perimeter.",
+            basetac: "Re-route extraction/sustainment link to Alternate ERV Bravo and place rear QRF on immediate launch standby."
+          },
+          dMapping: "Detect + Counter-Mobility Deny + Reverse Destroy (Protect Withdrawal Node)",
+          bosMapping: "ISR + Counter-Mobility + Mobility + Command & Control (One Control)"
+        },
+        {
+          id: "sentry_shift",
+          title: "FWD-C2 reports unexpected sentry shift at objective",
+          alertNode: "fwdc2",
+          triggerDesc: "Minutes prior to breach, objective defenders rotate additional sentries and relocate a crew-served weapon onto the primary entry axis.",
+          orders: {
+            dfsr: "Confirm new sentry blind spots and verify whether outer pickets remain stationary.",
+            fwdc2: "Hold primary breach team in cover; shift main assault entry to Secondary Axis while Support-by-Fire suppresses relocated weapon.",
+            flank: "Tighten outer isolation cordon to prevent sentries from escaping toward adjacent posts.",
+            basetac: "Acknowledge Attack Window +3 minute shift and maintain fires/airspace deconfliction."
+          },
+          dMapping: "Deliver + Destroy + Reverse Deter (Retain Tactical Initiative)",
+          bosMapping: "Tactics & Maneuver + Firepower + Counter-Reconnaissance"
+        },
+        {
+          id: "thermal_drone",
+          title: "Egress route compromised by thermal drone sweep",
+          alertNode: "dfsr",
+          triggerDesc: "During Phase 3 withdrawal, DF-SR detects an overhead thermal UAV sweeping the primary ridge/creek egress corridor.",
+          orders: {
+            dfsr: "Track UAV orbit pattern and identify canopy/terrain dead-space gaps along alternate egress trail.",
+            fwdc2: "Order immediate 'Freeze & Thermal Cover' halt under overhead canopy/rock overhangs; divert column onto shaded Alternate Egress Lane.",
+            flank: "Halt movement in place with thermal ponchos deployed; zero RF emissions until UAV clears sector.",
+            basetac: "Shift extraction window +15 minutes and switch to alternate pick-up grid."
+          },
+          dMapping: "Reverse Detect (Thermal Signature Masking) + Reverse Deny (Keep Egress Open)",
+          bosMapping: "Counter-Surveillance + Mobility + Counter-Intelligence"
+        },
+        {
+          id: "casevac_friction",
+          title: "Ammunition/casualty extraction friction during break-contact",
+          alertNode: "basetac",
+          triggerDesc: "Simulated casualty and heavy ammo expenditure slow squad movement during Phase 3 break-contact under pursuit pressure.",
+          orders: {
+            dfsr: "Screen forward to clear the shortest unobstructed litter/extraction path to the pick-up zone.",
+            fwdc2: "Execute cross-loading of remaining ammunition, establish Casualty Collection Point at ORP, and bound rearwards in tight pairs.",
+            flank: "FLANK-L & FLANK-R form interlocking rear-guard fire base and deploy obscurants/obstacles to halt pursuit.",
+            basetac: "Commit rear reserve/QRF forward to secure the casualty extraction point and push emergency resupply."
+          },
+          dMapping: "Reverse Destroy (Safeguard Personnel) + Deliver (Sustainment & QRF Link)",
+          bosMapping: "Logistics + Firepower + Tactics & Maneuver + One Control"
+        }
+      ];
+
+      const FP_DRILLS = [
+        {
+          id: "fp_1",
+          window: "ingress",
+          domain: "counter_recce",
+          title: "Counter-Reconnaissance: Blinding Hostile Spotters Ahead of ORP",
+          detail: "DF-SR and FLANK-L/R sweep dominant ridges and trail junctions 30 minutes prior to main element arrival to detect and bypass/neutralize enemy observers."
+        },
+        {
+          id: "fp_2",
+          window: "ingress",
+          domain: "signature",
+          title: "Multi-Spectral Signature Discipline (Thermal, Acoustic, Visual, RF Silence)",
+          detail: "Enforce thermal baffling, taped equipment, zero white/red light, and scheduled burst-only EMCON transmissions throughout clandestine ingress."
+        },
+        {
+          id: "fp_3",
+          window: "ingress",
+          domain: "warning",
+          title: "DF-SR 1,000m Advance Tripwire & Early-Warning Overwatch",
+          detail: "Establish forward observation posts covering enemy patrol routes to provide 10+ minutes of advance warning before main body crosses danger areas."
+        },
+        {
+          id: "fp_4",
+          window: "attack",
+          domain: "erv",
+          title: "Flank C2 Cutoff Cordon & Emergency Rendezvous (ERV) Guard",
+          detail: "FLANK-L and FLANK-R seal lateral reinforcement avenues with counter-mobility obstacles while maintaining a dedicated security detachment on the ERV."
+        },
+        {
+          id: "fp_5",
+          window: "attack",
+          domain: "warning",
+          title: "Real-Time DF-SR Attack Window Cueing & QRF Flash Warning",
+          detail: "Maintain continuous DF-SR eyes-on external QRF approaches with pre-cleared brevity triggers to compress or shift the Attack Window."
+        },
+        {
+          id: "fp_6",
+          window: "attack",
+          domain: "signature",
+          title: "Time-Compressed Attack Window Exposure (< 12 Minutes)",
+          detail: "Limit kinetic exposure on the objective to deny enemy indirect-fire registration or overhead sensor convergence."
+        },
+        {
+          id: "fp_7",
+          window: "egress",
+          domain: "erv",
+          title: "ORP Headcount, Sensitive-Item Check & ERV Link-Up Protocol",
+          detail: "Verify 100% personnel, weapon, and radio accountability at ORP; divert automatically to Alternate ERV if pursuit blocks primary axis."
+        },
+        {
+          id: "fp_8",
+          window: "egress",
+          domain: "counter_recce",
+          title: "Rear-Guard Counter-Tracking & Thermal Drone Evasion",
+          detail: "Flank C2 teams deploy passive trail obstacles and anti-tracking deception while enforcing immediate overhead-sensor freeze drills."
+        }
+      ];
+
+      const PILLARS_5D = ["Detect", "Deter", "Deny", "Deliver", "Destroy"];
+      const PILLARS_REV5D = ["Reverse Detect", "Reverse Deny", "Reverse Deliver", "Reverse Destroy", "Reverse Deter"];
+      const ALL_10_D = [...PILLARS_5D, ...PILLARS_REV5D];
+
+      const BOS_10 = [
+        {
+          id: "c2",
+          name: "Command & Control (One Control)",
+          short: "One Control",
+          cells: {
+            Detect: "Spot C2 link drops and phase triggers early",
+            Deter: "Project unified 4-node command tempo",
+            Deny: "Deny enemy jamming or command disruption",
+            Deliver: "Deliver crisp brevity orders across DF-SR/FWD/Flank",
+            Destroy: "Authorize time-critical fires inside attack window",
+            "Reverse Detect": "Mask command node locations via burst EMCON",
+            "Reverse Deny": "Maintain PACE comms redundancy under jamming",
+            "Reverse Deliver": "Block spoofed enemy radio transmissions",
+            "Reverse Destroy": "Disperse FWD-C2 and BASE-TAC nodes",
+            "Reverse Deter": "Prevent ambush shock from freezing decisions"
+          }
+        },
+        {
+          id: "isr",
+          name: "ISR",
+          short: "ISR",
+          cells: {
+            Detect: "DF-SR detects enemy patrols, pickets, and QRF",
+            Deter: "Expose enemy probes to deter flanking moves",
+            Deny: "Deny enemy surprise during ingress and attack",
+            Deliver: "Deliver live target layout updates to FWD-C2",
+            Destroy: "Cue precision fires onto high-value nodes",
+            "Reverse Detect": "Conceal OP hides and optical reflections",
+            "Reverse Deny": "Bypass enemy sensor screens via alternate lanes",
+            "Reverse Deliver": "Filter out enemy decoy and deception indicators",
+            "Reverse Destroy": "Keep DF-SR teams outside enemy sweep zones",
+            "Reverse Deter": "Sustain observation under harsh weather/threat"
+          }
+        },
+        {
+          id: "mobility",
+          name: "Mobility",
+          short: "Mobility",
+          cells: {
+            Detect: "Identify concealed ingress/egress micro-terrain",
+            Deter: "Signal rapid multi-axis reach across sector",
+            Deny: "Deny enemy ability to predict movement axis",
+            Deliver: "Deliver assault teams on time to ORP and breach",
+            Destroy: "Close rapidly during final assault bound",
+            "Reverse Detect": "Erase tracks and mask thermal/acoustic movement",
+            "Reverse Deny": "Keep primary and alternate ERV lanes open",
+            "Reverse Deliver": "Avoid enemy ambush kill zones along trails",
+            "Reverse Destroy": "Bound under cover during break-contact",
+            "Reverse Deter": "Maintain movement tempo in steep/dense terrain"
+          }
+        },
+        {
+          id: "counter_mobility",
+          name: "Counter-Mobility",
+          short: "Counter-Mobility",
+          cells: {
+            Detect: "Map enemy QRF chokepoints and defiles",
+            Deter: "Deter enemy pursuit via obstacle friction",
+            Deny: "Seal flank approaches with blocking positions",
+            Deliver: "Emplace directional obstacles on QRF routes",
+            Destroy: "Channel enemy reinforcements into flank ambush",
+            "Reverse Detect": "Camouflage flank blocking positions",
+            "Reverse Deny": "Pre-breach or bypass enemy wire/minefields",
+            "Reverse Deliver": "Stop enemy from funneling squads into traps",
+            "Reverse Destroy": "Prevent encirclement during egress",
+            "Reverse Deter": "Prevent terrain obstacles from stalling assault"
+          }
+        },
+        {
+          id: "firepower",
+          name: "Firepower",
+          short: "Firepower",
+          cells: {
+            Detect: "Locate enemy crew-served weapons for suppression",
+            Deter: "Deter counter-attack via overwhelming SBF",
+            Deny: "Suppress enemy loopholes and watchtowers",
+            Deliver: "Deliver surgical fires on prioritized objective",
+            Destroy: "Neutralize hardened target nodes within window",
+            "Reverse Detect": "Use flash/sound suppression to hide positions",
+            "Reverse Deny": "Shift fire axes when target posture changes",
+            "Reverse Deliver": "Enforce strict collateral and fratricide limits",
+            "Reverse Destroy": "Neutralize enemy indirect-fire spotters first",
+            "Reverse Deter": "Maintain fire discipline under contact"
+          }
+        },
+        {
+          id: "counter_intelligence",
+          name: "Counter-Intelligence",
+          short: "Counter-Intel",
+          cells: {
+            Detect: "Detect compromise indicators along approach",
+            Deter: "Deter local observation via covert movement",
+            Deny: "Deny adversary knowledge of mission timing/route",
+            Deliver: "Distribute sanitized exercise/mission briefs",
+            Destroy: "Neutralize compromised cache or signal plan",
+            "Reverse Detect": "Sanitize gear and enforce sterile loadouts",
+            "Reverse Deny": "Use brevity codes to protect intent",
+            "Reverse Deliver": "Counter adversary misinformation rumors",
+            "Reverse Destroy": "Protect sensitive comms gear from capture",
+            "Reverse Deter": "Maintain OPSEC discipline across all squads"
+          }
+        },
+        {
+          id: "logistics",
+          name: "Logistics",
+          short: "Logistics",
+          cells: {
+            Detect: "Track water, ammo, and battery burn rates",
+            Deter: "Sustain 72–96h autonomous endurance",
+            Deny: "Deny enemy ability to cut external resupply",
+            Deliver: "Pre-position emergency caches at ERV",
+            Destroy: "Disable abandoned/unrecoverable equipment",
+            "Reverse Detect": "Bury/camouflage caches with zero surface trace",
+            "Reverse Deny": "Cross-load critical ammo and med kits",
+            "Reverse Deliver": "Prevent contaminated water/ration loss",
+            "Reverse Destroy": "Protect casualty collection point at ORP",
+            "Reverse Deter": "Prevent load fatigue from slowing ingress"
+          }
+        },
+        {
+          id: "tactics_maneuver",
+          name: "Tactics & Maneuver",
+          short: "Tactics & Maneuver",
+          cells: {
+            Detect: "Probe blind spots with stealthy point element",
+            Deter: "Fix enemy defenders with multi-axis feint",
+            Deny: "Deny enemy time to reorganize during breach",
+            Deliver: "Execute synchronized breach and clear",
+            Destroy: "Overwhelm target node via speed and surprise",
+            "Reverse Detect": "Use dead ground and weather windows to maneuver",
+            "Reverse Deny": "Break contact via alternating squad bounds",
+            "Reverse Deliver": "Prevent enemy flanking maneuver via Flank C2",
+            "Reverse Destroy": "Avoid prolonged static firefight",
+            "Reverse Deter": "Execute immediate action drills on contact"
+          }
+        },
+        {
+          id: "counter_surveillance",
+          name: "Counter-Surveillance",
+          short: "Counter-Surv",
+          cells: {
+            Detect: "Spot thermal cameras, UAVs, and trip flares",
+            Deter: "Degrade enemy tracking via camouflage/cover",
+            Deny: "Deny continuous visual or electronic lock",
+            Deliver: "Infiltrate covertly under sensor coverage",
+            Destroy: "Blind or disable perimeter optical sensors",
+            "Reverse Detect": "Apply thermal/IR camouflage and light discipline",
+            "Reverse Deny": "Avoid skylining on ridges and open clearings",
+            "Reverse Deliver": "Prevent enemy sensors from cueing fires",
+            "Reverse Destroy": "Disperse immediately upon overhead UAV alert",
+            "Reverse Deter": "Move confidently during low-visibility windows"
+          }
+        },
+        {
+          id: "counter_reconnaissance",
+          name: "Counter-Reconnaissance",
+          short: "Counter-Recce",
+          cells: {
+            Detect: "DF-SR spots enemy hunter-killer scouts early",
+            Deter: "Deter enemy patrols from probing ORP perimeter",
+            Deny: "Deny enemy eyes-on during attack preparation",
+            Deliver: "Execute silent counter-scout screening",
+            Destroy: "Eliminate enemy forward observers before assault",
+            "Reverse Detect": "Freeze and evade enemy patrols unalerted",
+            "Reverse Deny": "Clear enemy pickets off dominant observation hills",
+            "Reverse Deliver": "Stop enemy scouts from radioing early warning",
+            "Reverse Destroy": "Shield main body from scout-directed ambush",
+            "Reverse Deter": "Prevent scout contact from aborting mission"
+          }
+        }
+      ];
+
+      const FIELD_SCENARIOS = [
+        {
+          num: 1,
+          title: "Ex Silent Ridge",
+          subtitle: "High-Altitude Cordon & Ambush Counter-Drill",
+          terrainId: "ridge",
+          threatId: "alerted",
+          injectId: "qrf_erv",
+          objective: "Infiltrate a high-altitude ridge defile, isolate a simulated communications relay post, execute a 10-minute surgical raid, and counter an inbound flank QRF threatening the ERV.",
+          triggers: "P1: 0100H Night climb via dead-ground spur | P2: 0345H 10-min Attack Window | P3: 0358H Alternate ERV Bravo withdrawal.",
+          c2Tasks: "DF-SR occupies 4,200m overwatch peak; FWD-C2 directs saddle ORP & breach; FLANK-L/R seal ridge trails & ERV; BASE-TAC maintains valley PACE relay.",
+          fpPriority: "Zero ridge-line skyline exposure; thermal poncho discipline during listening halts; immediate Flank-L defile blocking on QRF flash alert."
+        },
+        {
+          num: 2,
+          title: "Ex Mangrove Shadow",
+          subtitle: "Littoral Creek Infiltration & Flank Screen",
+          terrainId: "littoral",
+          threatId: "low",
+          injectId: "sentry_shift",
+          objective: "Conduct nocturnal small-craft creek infiltration, neutralize a simulated coastal sensor station despite last-minute sentry shifts, and extract before tidal reversal.",
+          triggers: "P1: 2330H Slack-tide creek entry | P2: 0200H Secondary-axis breach | P3: 0215H Mangrove creek extraction.",
+          c2Tasks: "DF-SR swimmers clear landing cove 30m ahead; FWD-C2 leads beachhead assault; FLANK-L/R screen coastal road; BASE-TAC afloat launch.",
+          fpPriority: "Strict acoustic/paddle silence; surf-noise masking; coastal road cutoff blocking prior to breach."
+        },
+        {
+          num: 3,
+          title: "Ex Night Vigil",
+          subtitle: "Deep-Forward SR Early-Warning & Force Protection",
+          terrainId: "jungle",
+          threatId: "alerted",
+          injectId: "none",
+          objective: "Execute a 48-hour deep-forward surveillance and force-protection screen under triple-canopy jungle to detect irregular patrol movements and guide a follow-on raid troop.",
+          triggers: "P1: 2200H Off-trail azimuth insertion | P2: 1400H Live target & patrol-pattern handover | P3: 2100H Sterile OP collapse.",
+          c2Tasks: "DF-SR establishes camouflaged OP 250m from target; FWD-C2 holds concealed jungle base; FLANK-L/R conduct anti-tracker sweeps; BASE-TAC burst HF net.",
+          fpPriority: "Zero-trace OP sanitation; 5m visual spacing; silent freeze drills on canopy acoustic alerts."
+        },
+        {
+          num: 4,
+          title: "Ex Iron Chokepoint",
+          subtitle: "Route Denial & Reinforcement Interdiction",
+          terrainId: "ridge",
+          threatId: "qrf",
+          injectId: "qrf_erv",
+          objective: "Emplace a covert route-denial ambush along a narrow mountain supply defile to interdict a simulated reinforcement column and break contact before QRF encirclement.",
+          triggers: "P1: 0030H Pre-dawn defile occupation | P2: 0410H 8-min ambush execution | P3: 0420H Scree-slope bounding withdrawal.",
+          c2Tasks: "DF-SR 2km up-valley counts column vehicles; FWD-C2 initiates kill zone; FLANK-L/R emplace directional counter-mobility obstacles; BASE-TAC fires sync.",
+          fpPriority: "Pre-dawn camouflage check; directional obstacles sealing QRF avenues; rapid break-contact under rear-guard overwatch."
+        },
+        {
+          num: 5,
+          title: "Ex Ghost Corridor",
+          subtitle: "Multi-Spectral Signature Discipline & Egress Break-Contact",
+          terrainId: "jungle",
+          threatId: "qrf",
+          injectId: "thermal_drone",
+          objective: "Penetrate a sensor-monitored forest corridor, execute a covert sabotage drill, and evade an overhead thermal drone sweep during Phase 3 egress.",
+          triggers: "P1: 2100H EMCON-Alpha infiltration | P2: 0130H Silent objective neutralization | P3: 0145H Thermal UAV freeze & canopy detour.",
+          c2Tasks: "DF-SR tracks UAV orbit gaps; FWD-C2 commands freeze/detour bounds; FLANK-L/R lay false-trail deception; BASE-TAC shifts extraction window.",
+          fpPriority: "Full thermal/IR baffling; zero RF transmissions during UAV sweep; alternate shaded egress corridor."
+        },
+        {
+          num: 6,
+          title: "Ex Coastal Strike",
+          subtitle: "Time-Sensitive Objective Isolation & Attack Window",
+          terrainId: "littoral",
+          threatId: "alerted",
+          injectId: "sentry_shift",
+          objective: "Seize and isolate a simulated island landing point within a strict 12-minute Attack Window while adapting to unexpected perimeter sentry reinforcements.",
+          triggers: "P1: 0100H Dual-axis cliff & cove insertion | P2: 0300H 12-min objective isolation | P3: 0315H Perimeter handover & extraction.",
+          c2Tasks: "DF-SR scouts island high ground; FWD-C2 directs secondary breach axis; FLANK-L/R block jetty & coastal track; BASE-TAC coordinates extraction.",
+          fpPriority: "Simultaneous jetty cutoff blocking; strict Attack Window time discipline; zero friendly crossfire."
+        },
+        {
+          num: 7,
+          title: "Ex Urban Crucible",
+          subtitle: "Built-Up Perimeter Counter-Recon & Surgical Entry",
+          terrainId: "urban",
+          threatId: "alerted",
+          injectId: "casevac_friction",
+          objective: "Isolate a multi-story built-up compound, blind rooftop spotters, execute surgical entry, and extract a simulated casualty under pursuit friction.",
+          triggers: "P1: 0200H Subterranean/alley approach | P2: 0315H 9-min surgical clearance | P3: 0326H Casualty extraction corridor.",
+          c2Tasks: "DF-SR rooftop observers neutralize spotters; FWD-C2 directs breach & CCP; FLANK-L/R seal street intersections; BASE-TAC commits QRF extraction.",
+          fpPriority: "Rooftop spotter denial first; positive target ID rules; interlocking intersection cutoffs during casualty move."
+        },
+        {
+          num: 8,
+          title: "Ex Mirage Watch",
+          subtitle: "Open-Terrain Long-Range Screen & QRF Evasion",
+          terrainId: "desert",
+          threatId: "qrf",
+          injectId: "thermal_drone",
+          objective: "Navigate an open arid desert basin at night to interdict an illicit convoy lane, evade thermal drone sweeps, and disperse into camouflaged hide sites before dawn.",
+          triggers: "P1: 2100H Blackout wadi navigation | P2: 0145H Convoy interdiction | P3: 0205H High-speed dispersion to hide sites.",
+          c2Tasks: "DF-SR forward scouts 3km ahead; FWD-C2 mobile command element; FLANK-L/R wadi cutoff teams; BASE-TAC long-range HF/relay.",
+          fpPriority: "Thermal camouflage nets deployed before sunrise; dust-plume suppression; overhead UAV freeze protocol."
+        }
+      ];
+
+      /* =====================================================================
+         2. APPLICATION STATE & OFFLINE STORAGE
+         ===================================================================== */
+      const STORAGE_KEY = "sf_field_exercise_sim_v2";
+
+      function createDefaultState() {
+        return {
+          activeTab: "c2sim",
+          simPhase: "ingress",
+          simTerrain: "ridge",
+          simThreat: "alerted",
+          simInject: "none",
+          selectedNode: "dfsr",
+          fpPhase: "ingress",
+          fpDomain: "all",
+          completedDrills: {},
+          active5d: ["Detect", "Deny", "Deliver"],
+          activeRev5d: ["Reverse Detect", "Reverse Deny", "Reverse Destroy"],
+          activeBos: ["c2", "isr", "mobility", "counter_mobility", "tactics_maneuver", "counter_reconnaissance"],
+          matrixView: "cards",
+          selectedScenarioNum: 1,
+          aarDraft: {
+            exerciseName: "Ex Silent Ridge — Night Run 01",
+            callsign: "Alpha-1 // High-Altitude Ridge",
+            timeIngress: "0100H - 0325H",
+            timeAttack: "0345H - 0355H",
+            timeEgress: "0358H - 0515H",
+            commsStatus: "GREEN (4/4 Nodes Verified)",
+            score5d: "92",
+            scoreBos: "88",
+            fpNotes: "DF-SR detected enemy reinforcement moving toward ERV at Phase 2 +03m; FLANK-L sealed defile while FWD-C2 shifted link-up to Alternate ERV Bravo.",
+            lessons: "DF-SR burst relay maintained 100% C2 continuity across ridge spur. Rehearse faster thermal poncho deployment during UAV sweep drills."
+          },
+          savedRuns: []
+        };
+      }
+
+      let state = loadState();
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          const parsed = JSON.parse(raw);
+          return Object.assign(createDefaultState(), parsed);
+        } catch (e) {
+          return createDefaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Graceful fallback if localStorage is restricted
+        }
+      }
+
+      function toast(msg) {
+        const el = document.getElementById("toastMsg");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.classList.remove("show"), 2500);
+      }
+
+      function esc(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      /* =====================================================================
+         3. TAB 1 RENDERING: C2 NETWORK SVG & PHASE SIMULATOR
+         ===================================================================== */
+      function renderTab1() {
+        const phaseObj = PHASES.find((p) => p.id === state.simPhase) || PHASES[0];
+        const terrainObj = TERRAINS.find((t) => t.id === state.simTerrain) || TERRAINS[0];
+        const threatObj = THREAT_LEVELS.find((t) => t.id === state.simThreat) || THREAT_LEVELS[0];
+        const injectObj = CONTINGENCY_INJECTS.find((i) => i.id === state.simInject) || CONTINGENCY_INJECTS[0];
+
+        const phaseGrid = document.getElementById("phaseSelectorGrid");
+        phaseGrid.innerHTML = PHASES.map((p) => `
+          <button type="button" class="phase-btn ${p.id === state.simPhase ? "active" : ""}" data-phase="${p.id}">
+            <span class="phase-btn-kicker">${esc(p.kicker)}</span>
+            <span class="phase-btn-title">${esc(p.title)}</span>
+          </button>
+        `).join("");
+
+        phaseGrid.querySelectorAll("[data-phase]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.simPhase = btn.getAttribute("data-phase");
+            saveState();
+            renderTab1();
+          });
+        });
+
+        document.getElementById("simTerrainSelect").value = state.simTerrain;
+        document.getElementById("simThreatSelect").value = state.simThreat;
+        document.getElementById("simInjectSelect").value = state.simInject;
+        document.getElementById("activePhaseBadge").textContent = phaseObj.badge;
+
+        const isAlert = injectObj.id !== "none";
+        const alertNode = injectObj.alertNode;
+        const dfColor = alertNode === "dfsr" ? "#ef4444" : "#34d399";
+        const fwdColor = alertNode === "fwdc2" ? "#ef4444" : "#d4a437";
+        const flankColor = alertNode === "flank" ? "#ef4444" : "#f59e0b";
+        const baseColor = alertNode === "basetac" ? "#ef4444" : "#34d399";
+
+        document.getElementById("c2SvgMapWrap").innerHTML = `
+          <svg viewBox="0 0 640 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="4-Tier Tactical Command Node Diagram">
+            <rect x="0" y="0" width="640" height="330" rx="6" fill="#0b0e11"/>
+            <g stroke="#1b241e" stroke-width="1">
+              <line x1="0" y1="66" x2="640" y2="66"/>
+              <line x1="0" y1="132" x2="640" y2="132"/>
+              <line x1="0" y1="198" x2="640" y2="198"/>
+              <line x1="0" y1="264" x2="640" y2="264"/>
+              <line x1="160" y1="0" x2="160" y2="330"/>
+              <line x1="320" y1="0" x2="320" y2="330"/>
+              <line x1="480" y1="0" x2="480" y2="330"/>
+            </g>
+
+            <text x="14" y="21" fill="#849189" font-family="monospace" font-size="10">FORWARD OBJECTIVE &amp; EARLY-WARNING SCREEN</text>
+            <text x="14" y="319" fill="#849189" font-family="monospace" font-size="10">REAR RESERVE, QRF TRIGGER &amp; SUSTAINMENT LINK</text>
+
+            <line x1="320" y1="74" x2="320" y2="146" stroke="${dfColor}" stroke-width="2.2" stroke-dasharray="6 4"/>
+            <line x1="320" y1="194" x2="320" y2="254" stroke="${baseColor}" stroke-width="2.2"/>
+            <line x1="145" y1="170" x2="235" y2="170" stroke="${flankColor}" stroke-width="2" stroke-dasharray="4 3"/>
+            <line x1="405" y1="170" x2="495" y2="170" stroke="${flankColor}" stroke-width="2" stroke-dasharray="4 3"/>
+            <line x1="145" y1="145" x2="255" y2="64" stroke="#36463c" stroke-width="1.3" stroke-dasharray="3 3"/>
+            <line x1="495" y1="145" x2="385" y2="64" stroke="#36463c" stroke-width="1.3" stroke-dasharray="3 3"/>
+
+            <!-- TIER 1: DF-SR -->
+            <g class="node-clickable" data-select-node="dfsr">
+              <rect x="200" y="26" width="240" height="48" rx="6" fill="#141a16" stroke="${dfColor}" stroke-width="${state.selectedNode === 'dfsr' ? 3 : 1.8}"/>
+              <text x="320" y="46" text-anchor="middle" fill="#e6ece8" font-family="monospace" font-size="11.5" font-weight="bold">DF-SR // DEEP FORWARD SCREEN</text>
+              <text x="320" y="63" text-anchor="middle" fill="${dfColor}" font-family="monospace" font-size="9.5">${esc(phaseObj.nodes.dfsr.status)}</text>
+            </g>
+
+            <!-- TIER 2: FWD-C2 -->
+            <g class="node-clickable" data-select-node="fwdc2">
+              <rect x="235" y="146" width="170" height="48" rx="6" fill="#1b241e" stroke="${fwdColor}" stroke-width="${state.selectedNode === 'fwdc2' ? 3 : 2}"/>
+              <text x="320" y="166" text-anchor="middle" fill="#e6ece8" font-family="monospace" font-size="11.5" font-weight="bold">FWD-C2 // ASSAULT C2</text>
+              <text x="320" y="183" text-anchor="middle" fill="${fwdColor}" font-family="monospace" font-size="9.5">${esc(phaseObj.nodes.fwdc2.status)}</text>
+            </g>
+
+            <!-- TIER 3A: FLANK-L -->
+            <g class="node-clickable" data-select-node="flank">
+              <rect x="18" y="146" width="127" height="48" rx="6" fill="#141a16" stroke="${flankColor}" stroke-width="${state.selectedNode === 'flank' ? 3 : 1.8}"/>
+              <text x="81" y="166" text-anchor="middle" fill="#e6ece8" font-family="monospace" font-size="11" font-weight="bold">FLANK-L C2</text>
+              <text x="81" y="183" text-anchor="middle" fill="${flankColor}" font-family="monospace" font-size="9">CUTOFF &amp; ERV</text>
+            </g>
+
+            <!-- TIER 3B: FLANK-R -->
+            <g class="node-clickable" data-select-node="flank">
+              <rect x="495" y="146" width="127" height="48" rx="6" fill="#141a16" stroke="${flankColor}" stroke-width="${state.selectedNode === 'flank' ? 3 : 1.8}"/>
+              <text x="558" y="166" text-anchor="middle" fill="#e6ece8" font-family="monospace" font-size="11" font-weight="bold">FLANK-R C2</text>
+              <text x="558" y="183" text-anchor="middle" fill="${flankColor}" font-family="monospace" font-size="9">CUTOFF &amp; ERV</text>
+            </g>
+
+            <!-- TIER 4: BASE-TAC -->
+            <g class="node-clickable" data-select-node="basetac">
+              <rect x="200" y="254" width="240" height="48" rx="6" fill="#141a16" stroke="${baseColor}" stroke-width="${state.selectedNode === 'basetac' ? 3 : 1.8}"/>
+              <text x="320" y="274" text-anchor="middle" fill="#e6ece8" font-family="monospace" font-size="11.5" font-weight="bold">BASE-TAC // TACTICAL C2</text>
+              <text x="320" y="291" text-anchor="middle" fill="${baseColor}" font-family="monospace" font-size="9.5">${esc(phaseObj.nodes.basetac.status)}</text>
+            </g>
+          </svg>
+        `;
+
+        document.querySelectorAll("#c2SvgMapWrap [data-select-node]").forEach((el) => {
+          el.addEventListener("click", () => {
+            state.selectedNode = el.getAttribute("data-select-node");
+            saveState();
+            renderTab1();
+          });
+        });
+
+        // Selected Node Deep Inspector
+        const activeNodeData = phaseObj.nodes[state.selectedNode] || phaseObj.nodes.dfsr;
+        document.getElementById("selectedNodeInspector").innerHTML = `
+          <div style="font-family: var(--font-mono); font-size: 10.5px; color: var(--accent-gold); margin-bottom: 3px;">
+            ACTIVE NODE INSPECTOR // ${esc(phaseObj.badge)}
+          </div>
+          <div style="font-weight: 700; font-size: 13.5px; color: var(--text-primary); margin-bottom: 6px;">
+            ${esc(activeNodeData.title)}
+          </div>
+          <p style="margin: 0 0 4px 0; font-size: 12px; color: var(--text-secondary);">
+            <strong style="color: var(--accent-gold);">Comms Window:</strong> ${esc(activeNodeData.commsWindow)}
+          </p>
+          <p style="margin: 0 0 4px 0; font-size: 12px; color: var(--text-secondary);">
+            <strong style="color: var(--status-emerald);">Early-Warning Duty:</strong> ${esc(activeNodeData.earlyWarning)}
+          </p>
+          <p style="margin: 0; font-size: 12px; color: var(--text-secondary);">
+            <strong style="color: #fcd34d;">Force-Protection Duty:</strong> ${esc(activeNodeData.forceProtection)}
+          </p>
+        `;
+
+        // 4 Node Cards
+        const nodeDefs = [
+          { key: "dfsr", code: "DF-SR // DEEP FORWARD SCREEN", data: phaseObj.nodes.dfsr },
+          { key: "fwdc2", code: "FWD-C2 // FORWARD TACTICAL NODE", data: phaseObj.nodes.fwdc2 },
+          { key: "flank", code: "FLANK-L & FLANK-R // CUTOFF NODES", data: phaseObj.nodes.flank },
+          { key: "basetac", code: "BASE-TAC // BASE COMMAND NODE", data: phaseObj.nodes.basetac }
+        ];
+
+        document.getElementById("c2NodeCardsGrid").innerHTML = nodeDefs.map((n) => {
+          const isNodeWarn = isAlert && alertNode === n.key;
+          const isSelected = state.selectedNode === n.key;
+          const cardCls = isNodeWarn ? "alert-state" : (isSelected ? "gold-state" : "");
+          return `
+            <div class="node-card ${cardCls}" data-card-node="${n.key}">
+              <div class="node-card-head">
+                <span class="node-code">${esc(n.code)}</span>
+                <span class="node-status-tag ${isNodeWarn ? "warn" : ""}">${isNodeWarn ? "ALERT" : esc(n.data.status)}</span>
+              </div>
+              <p style="margin: 0; font-size: 12px; color: var(--text-secondary);">${esc(n.data.earlyWarning)}</p>
+            </div>
+          `;
+        }).join("");
+
+        document.querySelectorAll("#c2NodeCardsGrid [data-card-node]").forEach((el) => {
+          el.addEventListener("click", () => {
+            state.selectedNode = el.getAttribute("data-card-node");
+            saveState();
+            renderTab1();
+          });
+        });
+
+        // Coordinated Node-by-Node Orders Card
+        document.getElementById("injectResponseCard").innerHTML = `
+          <div class="card-header">
+            <h2 class="card-title">Coordinated Node-by-Node Orders &amp; Inject Response</h2>
+            <span class="card-tag">${isAlert ? "CONTINGENCY ACTIVE" : "NOMINAL"}</span>
+          </div>
+
+          <p style="margin: 0 0 6px 0; font-size: 12.5px; color: var(--text-secondary);">
+            <strong style="color: var(--accent-gold);">Phase Execution:</strong> ${esc(phaseObj.summary)}
+          </p>
+          <p style="margin: 0 0 6px 0; font-size: 12.5px; color: var(--text-secondary);">
+            <strong style="color: var(--accent-gold);">Terrain (${esc(terrainObj.name)}):</strong> ${esc(terrainObj.friction)}
+          </p>
+          <p style="margin: 0; font-size: 12.5px; color: var(--text-secondary);">
+            <strong style="color: var(--accent-gold);">Threat Level (${esc(threatObj.name)}):</strong> ${esc(threatObj.posture)}
+          </p>
+
+          <div class="inject-alert-box" style="border-left-color: ${isAlert ? "var(--alert-crimson)" : "var(--status-emerald)"};">
+            <div style="font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: ${isAlert ? "#fca5a5" : "var(--status-emerald)"}; margin-bottom: 4px;">
+              ${esc(injectObj.title)}
+            </div>
+            <p style="margin: 0 0 8px 0; font-size: 12.5px; color: var(--text-primary);">${esc(injectObj.triggerDesc)}</p>
+            <ul style="margin: 0 0 8px 0; padding-left: 16px; font-size: 12px; color: var(--text-secondary);">
+              <li style="margin-bottom: 4px;"><strong style="color: var(--status-emerald);">DF-SR Order:</strong> ${esc(injectObj.orders.dfsr)}</li>
+              <li style="margin-bottom: 4px;"><strong style="color: var(--accent-gold);">FWD-C2 Order:</strong> ${esc(injectObj.orders.fwdc2)}</li>
+              <li style="margin-bottom: 4px;"><strong style="color: #fcd34d;">FLANK-L/R Order:</strong> ${esc(injectObj.orders.flank)}</li>
+              <li><strong style="color: var(--status-emerald);">BASE-TAC Order:</strong> ${esc(injectObj.orders.basetac)}</li>
+            </ul>
+            <div class="chip-row">
+              <span class="chip chip-gold">5D / Rev-5D: ${esc(injectObj.dMapping)}</span>
+              <span class="chip chip-emerald">BOS: ${esc(injectObj.bosMapping)}</span>
+            </div>
+          </div>
+        `;
+      }
+
+      /* =====================================================================
+         4. TAB 2 RENDERING: FORCE PROTECTION, ISR SCREEN & SALUTE BUILDER
+         ===================================================================== */
+      function buildSaluteText() {
+        const s = document.getElementById("salSize").value.trim() || "Unknown";
+        const a = document.getElementById("salActivity").value.trim() || "Observing";
+        const l = document.getElementById("salLocation").value.trim() || "Sector Grid";
+        const u = document.getElementById("salUnit").value.trim() || "Unidentified element";
+        const t = document.getElementById("salTime").value.trim() || "Current Window";
+        const e = document.getElementById("salEquipment").value.trim() || "Standard infantry load";
+
+        return [
+          "FLASH EARLY-WARNING SALUTE REPORT (OFFLINE BURST)",
+          "-------------------------------------------------",
+          `S (SIZE)      : ${s}`,
+          `A (ACTIVITY)  : ${a}`,
+          `L (LOCATION)  : ${l}`,
+          `U (UNIT)      : ${u}`,
+          `T (TIME)      : ${t}`,
+          `E (EQUIPMENT) : ${e}`,
+          "ACTION        : DF-SR tracking; FLANK-L/R & FWD-C2 alerted."
+        ].join("\n");
+      }
+
+      function renderTab2() {
+        document.getElementById("fpPhaseSelect").value = state.fpPhase;
+        document.getElementById("fpDomainSelect").value = state.fpDomain;
+
+        const filtered = FP_DRILLS.filter((d) => {
+          if (d.window !== state.fpPhase) return false;
+          if (state.fpDomain !== "all" && d.domain !== state.fpDomain) return false;
+          return true;
+        });
+
+        const doneCount = filtered.filter((d) => !!state.completedDrills[d.id]).length;
+        document.getElementById("drillProgressBadge").textContent = `${doneCount} / ${filtered.length} EXECUTED`;
+
+        const container = document.getElementById("fpChecklistContainer");
+        if (!filtered.length) {
+          container.innerHTML = `<p style="margin: 0; color: var(--text-secondary);">No drills match the selected filter in this window. Select <strong>All Dual-Role Disciplines</strong>.</p>`;
+        } else {
+          container.innerHTML = filtered.map((d) => {
+            const checked = !!state.completedDrills[d.id];
+            return `
+              <label class="drill-item ${checked ? "completed" : ""}">
+                <input type="checkbox" data-drill-id="${d.id}" ${checked ? "checked" : ""} />
+                <div style="min-width: 0; flex: 1;">
+                  <div style="font-weight: 700; font-size: 13px; color: var(--text-primary); margin-bottom: 3px;">${esc(d.title)}</div>
+                  <div style="font-size: 12px; color: var(--text-secondary);">${esc(d.detail)}</div>
+                </div>
+              </label>
+            `;
+          }).join("");
+
+          container.querySelectorAll("[data-drill-id]").forEach((cb) => {
+            cb.addEventListener("change", () => {
+              const id = cb.getAttribute("data-drill-id");
+              state.completedDrills[id] = cb.checked;
+              saveState();
+              renderTab2();
+            });
+          });
+        }
+
+        document.getElementById("saluteOutputBox").textContent = buildSaluteText();
+      }
+
+      /* =====================================================================
+         5. TAB 3 RENDERING: 5D, REVERSE 5D & 10-BOS EXERCISE ENGINE
+         ===================================================================== */
+      function renderTab3() {
+        const g5 = document.getElementById("toggle5dGrid");
+        g5.innerHTML = PILLARS_5D.map((p) => {
+          const on = state.active5d.includes(p);
+          return `
+            <button type="button" class="pillar-toggle-btn ${on ? "active-5d" : ""}" data-tog-5d="${esc(p)}">
+              <span>${esc(p)}</span>
+              <span>${on ? "ON" : "OFF"}</span>
+            </button>
+          `;
+        }).join("");
+
+        g5.querySelectorAll("[data-tog-5d]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const k = btn.getAttribute("data-tog-5d");
+            if (state.active5d.includes(k)) {
+              state.active5d = state.active5d.filter((x) => x !== k);
+            } else {
+              state.active5d.push(k);
+            }
+            saveState();
+            renderTab3();
+          });
+        });
+
+        const gr5 = document.getElementById("toggleRev5dGrid");
+        gr5.innerHTML = PILLARS_REV5D.map((p) => {
+          const on = state.activeRev5d.includes(p);
+          return `
+            <button type="button" class="pillar-toggle-btn ${on ? "active-rev" : ""}" data-tog-rev="${esc(p)}">
+              <span>${esc(p)}</span>
+              <span>${on ? "ON" : "OFF"}</span>
+            </button>
+          `;
+        }).join("");
+
+        gr5.querySelectorAll("[data-tog-rev]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const k = btn.getAttribute("data-tog-rev");
+            if (state.activeRev5d.includes(k)) {
+              state.activeRev5d = state.activeRev5d.filter((x) => x !== k);
+            } else {
+              state.activeRev5d.push(k);
+            }
+            saveState();
+            renderTab3();
+          });
+        });
+
+        const gbos = document.getElementById("toggleBosGrid");
+        gbos.innerHTML = BOS_10.map((b) => {
+          const on = state.activeBos.includes(b.id);
+          return `
+            <button type="button" class="pillar-toggle-btn ${on ? "active-bos" : ""}" data-tog-bos="${esc(b.id)}">
+              <span>${esc(b.short)}</span>
+              <span>${on ? "ON" : "OFF"}</span>
+            </button>
+          `;
+        }).join("");
+
+        gbos.querySelectorAll("[data-tog-bos]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = btn.getAttribute("data-tog-bos");
+            if (state.activeBos.includes(id)) {
+              state.activeBos = state.activeBos.filter((x) => x !== id);
+            } else {
+              state.activeBos.push(id);
+            }
+            saveState();
+            renderTab3();
+          });
+        });
+
+        const activeBosObjs = BOS_10.filter((b) => state.activeBos.includes(b.id));
+        const activeAllD = [...state.active5d, ...state.activeRev5d];
+
+        document.getElementById("bos5dSynthesisBox").innerHTML = `
+          <div style="font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--accent-gold); margin-bottom: 4px;">
+            TAILORED TRAINING DIRECTIVE (${activeBosObjs.length} BOS &times; ${activeAllD.length} D-PILLARS)
+          </div>
+          <p style="margin: 0; font-size: 12.5px; color: var(--text-primary);">
+            <strong>Active 5D Pillars:</strong> ${esc(state.active5d.join(", ") || "None")} &nbsp;|&nbsp;
+            <strong>Active Reverse 5D Pillars:</strong> ${esc(state.activeRev5d.join(", ") || "None")}
+          </p>
+          <p style="margin: 4px 0 0 0; font-size: 12px; color: var(--text-secondary);">
+            <strong>Enabled Battle Operating Systems:</strong> ${esc(activeBosObjs.map((b) => b.name).join(" • ") || "None")}
+          </p>
+        `;
+
+        const cardsWrap = document.getElementById("bos5dFocusCardsWrap");
+        const tableWrap = document.getElementById("bos5dTableWrap");
+        document.getElementById("btnMatrixViewCards").classList.toggle("btn-gold", state.matrixView === "cards");
+        document.getElementById("btnMatrixViewTable").classList.toggle("btn-gold", state.matrixView === "table");
+
+        cardsWrap.style.display = state.matrixView === "cards" ? "block" : "none";
+        tableWrap.style.display = state.matrixView === "table" ? "block" : "none";
+
+        const displayBos = activeBosObjs.length ? activeBosObjs : BOS_10;
+        const displayD = activeAllD.length ? activeAllD : ALL_10_D;
+
+        cardsWrap.innerHTML = displayBos.map((b) => `
+          <div class="card" style="margin-bottom: 10px; background-color: var(--bg-input);">
+            <div class="card-header" style="margin-bottom: 8px; padding-bottom: 6px;">
+              <h3 class="card-title" style="font-size: 12.5px;">${esc(b.name)}</h3>
+              <span class="card-tag">${displayD.length} DIRECTIVES</span>
+            </div>
+            <div class="grid-cards">
+              ${displayD.map((d) => `
+                <div style="background-color: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 5px; padding: 8px;">
+                  <div style="font-family: var(--font-mono); font-size: 10px; color: ${d.startsWith("Reverse") ? "var(--accent-gold)" : "var(--status-emerald)"}; margin-bottom: 2px;">
+                    ${esc(d.toUpperCase())}
+                  </div>
+                  <div style="font-size: 12px; color: var(--text-primary);">${esc(b.cells[d])}</div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `).join("");
+
+        document.getElementById("bos5dTableContainer").innerHTML = `
+          <table class="field-table">
+            <thead>
+              <tr>
+                <th>Battle Operating System</th>
+                ${ALL_10_D.map((d) => `<th>${esc(d)}</th>`).join("")}
+              </tr>
+            </thead>
+            <tbody>
+              ${BOS_10.map((b) => {
+                const rowOn = state.activeBos.includes(b.id);
+                return `
+                  <tr class="${rowOn ? "row-selected" : ""}">
+                    <td><strong style="color: var(--accent-gold);">${esc(b.short)}</strong></td>
+                    ${ALL_10_D.map((d) => {
+                      const cellOn = rowOn && activeAllD.includes(d);
+                      return `<td class="${cellOn ? "cell-active-highlight" : ""}">${esc(b.cells[d])}</td>`;
+                    }).join("")}
+                  </tr>
+                `;
+              }).join("")}
+            </tbody>
+          </table>
+        `;
+      }
+
+      /* =====================================================================
+         6. TAB 4 RENDERING: 8 HARDCODED FIELD EXERCISE LANES
+         ===================================================================== */
+      function renderTab4() {
+        const selected = FIELD_SCENARIOS.find((s) => s.num === state.selectedScenarioNum) || FIELD_SCENARIOS[0];
+        const terrainObj = TERRAINS.find((t) => t.id === selected.terrainId) || TERRAINS[0];
+
+        document.getElementById("scenarioInspectorWrap").innerHTML = `
+          <div class="scenario-detail-panel">
+            <div class="card-header" style="border-bottom-color: var(--border-gold);">
+              <div>
+                <div style="font-family: var(--font-mono); font-size: 10.5px; color: var(--accent-gold);">
+                  LANE #0${selected.num} // ${esc(terrainObj.name.toUpperCase())}
+                </div>
+                <h2 style="margin: 2px 0 0 0; font-size: 18px; color: var(--text-primary);">${esc(selected.title)} &mdash; ${esc(selected.subtitle)}</h2>
+              </div>
+              <button type="button" class="btn btn-gold" id="btnLoadScenarioIntoSim">
+                Load Lane into C2 Simulator
+              </button>
+            </div>
+
+            <p style="margin: 0 0 8px 0; font-size: 13px; color: var(--text-primary);">
+              <strong style="color: var(--accent-gold);">Objective:</strong> ${esc(selected.objective)}
+            </p>
+            <p style="margin: 0 0 8px 0; font-size: 12.5px; color: var(--text-secondary);">
+              <strong style="color: var(--accent-gold);">Phase Triggers:</strong> ${esc(selected.triggers)}
+            </p>
+            <p style="margin: 0 0 8px 0; font-size: 12.5px; color: var(--text-secondary);">
+              <strong style="color: var(--status-emerald);">C2 Node Tasks:</strong> ${esc(selected.c2Tasks)}
+            </p>
+            <p style="margin: 0; font-size: 12.5px; color: var(--text-secondary);">
+              <strong style="color: #fcd34d;">Force Protection Priority:</strong> ${esc(selected.fpPriority)}
+            </p>
+          </div>
+        `;
+
+        document.getElementById("btnLoadScenarioIntoSim").addEventListener("click", () => {
+          state.simTerrain = selected.terrainId;
+          state.simThreat = selected.threatId;
+          state.simInject = selected.injectId;
+          state.simPhase = "ingress";
+          state.aarDraft.exerciseName = `${selected.title} — Field Run`;
+          state.aarDraft.callsign = `Alpha-1 // ${terrainObj.name}`;
+          state.aarDraft.fpNotes = selected.fpPriority;
+          saveState();
+          switchTab("c2sim");
+          toast(`Loaded ${selected.title} into C2 Network & Phase Simulator.`);
+        });
+
+        document.getElementById("scenariosGrid").innerHTML = FIELD_SCENARIOS.map((sc) => {
+          const tObj = TERRAINS.find((t) => t.id === sc.terrainId) || TERRAINS[0];
+          return `
+            <article class="card" style="margin-top: 0; border-color: ${sc.num === selected.num ? "var(--accent-gold)" : "var(--border-subtle)"}; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;">
+              <div>
+                <div style="font-family: var(--font-mono); font-size: 10.5px; color: var(--accent-gold);">LANE #0${sc.num} // ${esc(tObj.name)}</div>
+                <h3 style="margin: 3px 0 2px 0; font-size: 16px; color: var(--text-primary);">${esc(sc.title)}</h3>
+                <div style="font-size: 11.5px; font-weight: 600; color: var(--status-emerald); margin-bottom: 6px;">${esc(sc.subtitle)}</div>
+                <p style="margin: 0; font-size: 12px; color: var(--text-secondary);">${esc(sc.objective)}</p>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn ${sc.num === selected.num ? "btn-gold" : ""}" data-pick-scenario="${sc.num}" style="flex: 1;">
+                  ${sc.num === selected.num ? "Inspecting Lane" : "Inspect Lane"}
+                </button>
+              </div>
+            </article>
+          `;
+        }).join("");
+
+        document.querySelectorAll("[data-pick-scenario]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.selectedScenarioNum = Number(btn.getAttribute("data-pick-scenario"));
+            saveState();
+            renderTab4();
+            document.getElementById("scenarioInspectorWrap").scrollIntoView({ behavior: "smooth", block: "nearest" });
+          });
+        });
+      }
+
+      /* =====================================================================
+         7. TAB 5 RENDERING: SQUAD LEADER FIELD LOG & AAR GENERATOR
+         ===================================================================== */
+      function buildAarReportText(d) {
+        return [
+          "====================================================================",
+          "FIELD TRAINING EXERCISE AFTER-ACTION REVIEW (AAR) — OFFLINE RECORD",
+          "====================================================================",
+          `EXERCISE LANE      : ${d.exerciseName || "Unnamed Exercise Run"}`,
+          `SQUAD / TERRAIN    : ${d.callsign || "Standard Field Troop"}`,
+          `PHASE 1 INGRESS    : ${d.timeIngress || "N/A"}`,
+          `PHASE 2 ATTACK     : ${d.timeAttack || "N/A"}`,
+          `PHASE 3 EGRESS     : ${d.timeEgress || "N/A"}`,
+          `4-NODE C2 LINK     : ${d.commsStatus || "GREEN"}`,
+          `EARLY-WARN SCORE   : ${d.score5d || "0"} / 100`,
+          `5D / BOS SCORE     : ${d.scoreBos || "0"} / 100`,
+          "--------------------------------------------------------------------",
+          "1. DF-SR EARLY WARNING & FORCE PROTECTION EXECUTION:",
+          d.fpNotes || "None recorded.",
+          "",
+          "2. TACTICAL LESSONS & CORRECTIVE DRILLS:",
+          d.lessons || "None recorded.",
+          "===================================================================="
+        ].join("\n");
+      }
+
+      function renderTab5() {
+        const d = state.aarDraft;
+        document.getElementById("aarExerciseName").value = d.exerciseName || "";
+        document.getElementById("aarCallsign").value = d.callsign || "";
+        document.getElementById("aarTimeIngress").value = d.timeIngress || "";
+        document.getElementById("aarTimeAttack").value = d.timeAttack || "";
+        document.getElementById("aarTimeEgress").value = d.timeEgress || "";
+        document.getElementById("aarCommsStatus").value = d.commsStatus || "GREEN (4/4 Nodes Verified)";
+        document.getElementById("aarScore5d").value = d.score5d || "92";
+        document.getElementById("aarScoreBos").value = d.scoreBos || "88";
+        document.getElementById("aarFpNotes").value = d.fpNotes || "";
+        document.getElementById("aarLessons").value = d.lessons || "";
+
+        document.getElementById("aarPlainTextBox").textContent = buildAarReportText(d);
+        document.getElementById("aarCountPill").textContent = String(state.savedRuns.length);
+        document.getElementById("savedRunsTag").textContent = `${state.savedRuns.length} LOGGED`;
+
+        const listEl = document.getElementById("savedRunsList");
+        if (!state.savedRuns.length) {
+          listEl.innerHTML = `<p style="margin: 0; font-size: 12.5px; color: var(--text-secondary);">No exercise runs logged yet. Complete the form and tap <strong>Save Exercise Run &amp; Update AAR</strong>.</p>`;
+          return;
+        }
+
+        listEl.innerHTML = state.savedRuns.map((run) => `
+          <div style="background-color: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: 6px; padding: 10px; margin-bottom: 8px;">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px; margin-bottom: 4px;">
+              <strong style="color: var(--accent-gold); font-size: 12.5px;">${esc(run.exerciseName)}</strong>
+              <span style="font-family: var(--font-mono); font-size: 10px; color: var(--text-muted);">${esc(run.loggedAt)}</span>
+            </div>
+            <div style="font-size: 11.5px; color: var(--text-secondary); margin-bottom: 6px;">
+              ${esc(run.callsign)} | Early-Warn: <strong>${esc(run.score5d)}%</strong> | 5D/BOS: <strong>${esc(run.scoreBos)}%</strong>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-emerald" data-load-run="${esc(run.id)}">Load Debrief</button>
+              <button type="button" class="btn btn-crimson" data-del-run="${esc(run.id)}">Delete</button>
+            </div>
+          </div>
+        `).join("");
+
+        listEl.querySelectorAll("[data-load-run]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = btn.getAttribute("data-load-run");
+            const found = state.savedRuns.find((r) => r.id === id);
+            if (!found) return;
+            state.aarDraft = Object.assign({}, found);
+            saveState();
+            renderTab5();
+            toast("Loaded logged exercise run.");
+          });
+        });
+
+        listEl.querySelectorAll("[data-del-run]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = btn.getAttribute("data-del-run");
+            state.savedRuns = state.savedRuns.filter((r) => r.id !== id);
+            saveState();
+            renderTab5();
+            toast("Deleted logged run.");
+          });
+        });
+      }
+
+      /* =====================================================================
+         8. NAVIGATION & EVENT WIRING
+         ===================================================================== */
+      function switchTab(tabId) {
+        state.activeTab = tabId;
+        saveState();
+        document.querySelectorAll(".nav-tab-btn").forEach((b) => {
+          b.classList.toggle("active", b.getAttribute("data-tab") === tabId);
+        });
+        document.querySelectorAll(".tab-panel").forEach((p) => {
+          p.classList.toggle("active", p.id === "panel-" + tabId);
+        });
+        if (tabId === "c2sim") renderTab1();
+        if (tabId === "fpisr") renderTab2();
+        if (tabId === "bos5d") renderTab3();
+        if (tabId === "scenarios") renderTab4();
+        if (tabId === "aarlog") renderTab5();
+      }
+
+      function initSelectors() {
+        document.getElementById("simTerrainSelect").innerHTML = TERRAINS
+          .map((t) => `<option value="${t.id}">${esc(t.name)}</option>`).join("");
+
+        document.getElementById("simThreatSelect").innerHTML = THREAT_LEVELS
+          .map((t) => `<option value="${t.id}">${esc(t.name)}</option>`).join("");
+
+        document.getElementById("simInjectSelect").innerHTML = CONTINGENCY_INJECTS
+          .map((i) => `<option value="${i.id}">${esc(i.title)}</option>`).join("");
+      }
+
+      function wireEvents() {
+        document.querySelectorAll(".nav-tab-btn").forEach((btn) => {
+          btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
+        });
+
+        document.getElementById("simTerrainSelect").addEventListener("change", (e) => {
+          state.simTerrain = e.target.value;
+          saveState();
+          renderTab1();
+        });
+
+        document.getElementById("simThreatSelect").addEventListener("change", (e) => {
+          state.simThreat = e.target.value;
+          saveState();
+          renderTab1();
+        });
+
+        document.getElementById("simInjectSelect").addEventListener("change", (e) => {
+          state.simInject = e.target.value;
+          saveState();
+          renderTab1();
+        });
+
+        document.getElementById("btnTriggerInject").addEventListener("click", () => {
+          state.simInject = document.getElementById("simInjectSelect").value;
+          if (state.simInject === "none") {
+            state.simInject = CONTINGENCY_INJECTS[1].id;
+          }
+          saveState();
+          renderTab1();
+          toast("Contingency inject active across 4-tier C2 network.");
+        });
+
+        document.getElementById("btnRandomInject").addEventListener("click", () => {
+          const pool = CONTINGENCY_INJECTS.filter((i) => i.id !== "none");
+          const pick = pool[Math.floor(Math.random() * pool.length)];
+          state.simInject = pick.id;
+          saveState();
+          renderTab1();
+          toast("Inject: " + pick.title);
+        });
+
+        document.getElementById("btnClearInject").addEventListener("click", () => {
+          state.simInject = "none";
+          saveState();
+          renderTab1();
+          toast("All Clear. Nominal exercise flow restored.");
+        });
+
+        // Tab 2 controls
+        document.getElementById("fpPhaseSelect").addEventListener("change", (e) => {
+          state.fpPhase = e.target.value;
+          saveState();
+          renderTab2();
+        });
+
+        document.getElementById("fpDomainSelect").addEventListener("change", (e) => {
+          state.fpDomain = e.target.value;
+          saveState();
+          renderTab2();
+        });
+
+        document.getElementById("btnCheckAllDrills").addEventListener("click", () => {
+          FP_DRILLS.filter((d) => d.window === state.fpPhase).forEach((d) => {
+            state.completedDrills[d.id] = true;
+          });
+          saveState();
+          renderTab2();
+          toast("Marked window drills executed.");
+        });
+
+        document.getElementById("btnResetDrills").addEventListener("click", () => {
+          state.completedDrills = {};
+          saveState();
+          renderTab2();
+          toast("Drill checklists reset.");
+        });
+
+        ["salSize", "salActivity", "salLocation", "salUnit", "salTime", "salEquipment"].forEach((id) => {
+          document.getElementById(id).addEventListener("input", () => {
+            document.getElementById("saluteOutputBox").textContent = buildSaluteText();
+          });
+        });
+
+        document.getElementById("btnCopySalute").addEventListener("click", () => {
+          const text = buildSaluteText();
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand("copy");
+            toast("Flash SALUTE report copied to clipboard.");
+          } catch (e) {
+            toast("Select SALUTE text box to copy manually.");
+          }
+          document.body.removeChild(ta);
+        });
+
+        // Tab 3 controls
+        document.getElementById("btnMatrixViewCards").addEventListener("click", () => {
+          state.matrixView = "cards";
+          saveState();
+          renderTab3();
+        });
+
+        document.getElementById("btnMatrixViewTable").addEventListener("click", () => {
+          state.matrixView = "table";
+          saveState();
+          renderTab3();
+        });
+
+        // Tab 5 controls
+        const aarFieldMap = [
+          ["aarExerciseName", "exerciseName"],
+          ["aarCallsign", "callsign"],
+          ["aarTimeIngress", "timeIngress"],
+          ["aarTimeAttack", "timeAttack"],
+          ["aarTimeEgress", "timeEgress"],
+          ["aarCommsStatus", "commsStatus"],
+          ["aarScore5d", "score5d"],
+          ["aarScoreBos", "scoreBos"],
+          ["aarFpNotes", "fpNotes"],
+          ["aarLessons", "lessons"]
+        ];
+
+        aarFieldMap.forEach(([elId, key]) => {
+          const el = document.getElementById(elId);
+          el.addEventListener("input", () => {
+            state.aarDraft[key] = el.value;
+            saveState();
+            document.getElementById("aarPlainTextBox").textContent = buildAarReportText(state.aarDraft);
+          });
+          el.addEventListener("change", () => {
+            state.aarDraft[key] = el.value;
+            saveState();
+            document.getElementById("aarPlainTextBox").textContent = buildAarReportText(state.aarDraft);
+          });
+        });
+
+        document.getElementById("btnSaveAarRun").addEventListener("click", () => {
+          const rec = Object.assign({}, state.aarDraft, {
+            id: "run_" + Date.now(),
+            loggedAt: new Date().toLocaleString([], { dateStyle: "short", timeStyle: "short" })
+          });
+          state.savedRuns.unshift(rec);
+          saveState();
+          renderTab5();
+          toast("Saved exercise run to offline Squad Leader Log.");
+        });
+
+        document.getElementById("btnCopyAar").addEventListener("click", () => {
+          const text = buildAarReportText(state.aarDraft);
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand("copy");
+            toast("AAR summary copied to clipboard.");
+          } catch (e) {
+            toast("Select AAR box to copy manually.");
+          }
+          document.body.removeChild(ta);
+        });
+
+        document.getElementById("btnDownloadAar").addEventListener("click", () => {
+          const text = buildAarReportText(state.aarDraft);
+          const slug = (state.aarDraft.exerciseName || "sf_exercise_aar").toLowerCase().replace(/[^a-z0-9]+/g, "_");
+          const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = slug + ".txt";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          toast("Exported " + slug + ".txt");
+        });
+
+        document.getElementById("btnResetAll").addEventListener("click", () => {
+          state = createDefaultState();
+          saveState();
+          renderTab1();
+          renderTab2();
+          renderTab3();
+          renderTab4();
+          renderTab5();
+          switchTab("c2sim");
+          toast("Console reset to baseline exercise configuration.");
+        });
+      }
+
+      document.addEventListener("DOMContentLoaded", () => {
+        initSelectors();
+        wireEvents();
+        document.getElementById("aarCountPill").textContent = String(state.savedRuns.length);
+        switchTab(state.activeTab || "c2sim");
+      });
+    })();
+  </script>
+</body>
+</html>
